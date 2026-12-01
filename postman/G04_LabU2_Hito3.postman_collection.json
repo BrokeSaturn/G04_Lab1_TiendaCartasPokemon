@@ -2,11 +2,58 @@
   "info": {
     "_postman_id": "c0b3eb29-eda2-458e-932a-59167779eec9",
     "name": "G04_LabU2_Hito3",
-    "description": "Laboratorio U2 · Hito 3. Cambien la variable recurso, los cuerpos y completen las pruebas.",
+    "description": "Laboratorio U2 · Hito 3 (actualizado con login de ADMIN para Hito 6).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58684324"
   },
   "item": [
+    {
+      "name": "00 · POST /api/auth/login (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Retorna token JWT\", () => pm.expect(r.token).to.be.a(\"string\").and.not.be.empty);",
+              "pm.collectionVariables.set(\"token\", r.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@tiendapokemon.com\",\n  \"password\": \"Admin123*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
     {
       "name": "01 · POST válido → 201",
       "event": [
@@ -26,6 +73,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
           }
         ],
         "body": {
@@ -33,7 +84,7 @@
           "raw": "{\n  \"cartaId\": 1,\n  \"nombre\": \"  Charizard  \",\n  \"numero\": \"4/102\",\n  \"supertipo\": \"pokemon\",\n  \"hp\": 120,\n  \"tipos\": [\" Fuego \"],\n  \"expansion\": \"BS\",\n  \"ataques\": [\n    { \"nombre\": \"Giro Fuego\", \"danio\": 100, \"costo\": [\"fuego\", \"fuego\", \"fuego\", \"fuego\"] }\n  ]\n}",
           "options": {
             "raw": {
-              "language": "text"
+              "language": "json"
             }
           }
         },
@@ -69,6 +120,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
           }
         ],
         "body": {
@@ -76,7 +131,7 @@
           "raw": "{}",
           "options": {
             "raw": {
-              "language": "text"
+              "language": "json"
             }
           }
         },
@@ -112,6 +167,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
           }
         ],
         "body": {
@@ -119,7 +178,7 @@
           "raw": "{\n  \"cartaId\": 2,\n  \"nombre\": \"Pikachu\",\n  \"numero\": \"60-64\",\n  \"supertipo\": \"legendario\",\n  \"hp\": 55\n}",
           "options": {
             "raw": {
-              "language": "text"
+              "language": "json"
             }
           }
         },
@@ -144,7 +203,11 @@
     },
     {
       "key": "recurso",
-      "value": "<recurso>"
+      "value": "fichas"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ]
 }

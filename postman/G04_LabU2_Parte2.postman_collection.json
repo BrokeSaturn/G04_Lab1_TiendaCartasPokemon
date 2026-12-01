@@ -1,0 +1,681 @@
+{
+  "info": {
+    "_postman_id": "g04-lab-u2-parte2-collection",
+    "name": "G04_LabU2_Parte2",
+    "description": "Colección de pruebas automatizadas para Hitos 4, 5 y 6 (Fichas en MongoDB + Cartas en PostgreSQL). Idempotente: crea sus propios datos y los elimina al final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cartaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fichaId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. POST /api/auth/login (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Retorna token JWT', function () {",
+              "    pm.expect(json.token).to.be.a('string').and.not.be.empty;",
+              "});",
+              "pm.collectionVariables.set('token', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@tiendapokemon.com\",\n  \"password\": \"Admin123*\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02. POST /api/cartas (Crear carta de prueba)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "const id = json.id || (json.data && json.data.id);",
+              "pm.test('Retorna id numérico de la carta', function () {",
+              "    pm.expect(id).to.be.a('number');",
+              "});",
+              "pm.collectionVariables.set('cartaId', id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Carta Postman {{$timestamp}}\",\n  \"price\": 15.5,\n  \"stock\": 10\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cartas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cartas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03. POST /api/fichas (Válida + ignora creadoPorId del body)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('creadoPorId es número y distinto de 777 (sale del token)', function () {",
+              "    pm.expect(json.creadoPorId).to.be.a('number');",
+              "    pm.expect(json.creadoPorId).to.not.equal(777);",
+              "});",
+              "pm.test('Guarda _id de la ficha', function () {",
+              "    pm.expect(json._id).to.be.a('string').and.not.be.empty;",
+              "});",
+              "pm.collectionVariables.set('fichaId', json._id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cartaId\": {{cartaId}},\n  \"creadoPorId\": 777,\n  \"nombre\": \"Pikachu Postman\",\n  \"numero\": \"025/102\",\n  \"supertipo\": \"pokemon\",\n  \"hp\": 60,\n  \"tipos\": [\"electrico\"],\n  \"ataques\": [\n    { \"nombre\": \"Impactrueno\", \"danio\": 30 }\n  ],\n  \"expansion\": \"Base Set\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04. POST /api/fichas (cartaId 999999 -> 404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 cuando cartaId no existe en PostgreSQL', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cartaId\": 999999,\n  \"nombre\": \"Carta Inexistente\",\n  \"numero\": \"999/999\",\n  \"supertipo\": \"pokemon\",\n  \"hp\": 50,\n  \"tipos\": [\n    \"fuego\"\n  ],\n  \"ataques\": [],\n  \"expansion\": \"Base Set\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05. POST /api/fichas (Cuerpo inválido -> 400 + errors[])",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 Bad Request por validación', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Retorna arreglo errors[]', function () {",
+              "    pm.expect(json.errors).to.be.an('array').and.not.be.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cartaId\": 1,\n  \"nombre\": \"x\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06. POST /api/fichas (Sin token -> 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 401 Unauthorized sin token', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cartaId\": {{cartaId}},\n  \"nombre\": \"Sin Token\",\n  \"numero\": \"001/100\",\n  \"supertipo\": \"pokemon\",\n  \"hp\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07. GET /api/fichas (Filtros, orden, paginación y enriquecimiento)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Estructura paginada { data, total, page, limit, pages }', function () {",
+              "    pm.expect(json).to.have.property('data').that.is.an('array');",
+              "    pm.expect(json).to.have.property('total').that.is.a('number');",
+              "    pm.expect(json).to.have.property('page', 1);",
+              "    pm.expect(json).to.have.property('limit', 5);",
+              "    pm.expect(json).to.have.property('pages').that.is.a('number');",
+              "});",
+              "pm.test('Enriquecimiento con datos de carta (PostgreSQL)', function () {",
+              "    pm.expect(json.data.length).to.be.above(0);",
+              "    pm.expect(json.data[0]).to.have.property('carta');",
+              "    pm.expect(json.data[0].carta.name).to.be.a('string').and.not.be.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas?cartaId={{cartaId}}&supertipo=pokemon&sort=-hp&page=1&limit=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ],
+          "query": [
+            {
+              "key": "cartaId",
+              "value": "{{cartaId}}"
+            },
+            {
+              "key": "supertipo",
+              "value": "pokemon"
+            },
+            {
+              "key": "sort",
+              "value": "-hp"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08. GET /api/fichas?limit=51 (Límite inválido -> 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 cuando limit > 50', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas?limit=51",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "51"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "09a. GET /api/fichas/{{fichaId}} (Detalle válido -> 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Coincide _id de la ficha', function () {",
+              "    pm.expect(json._id).to.equal(pm.collectionVariables.get('fichaId'));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas/{{fichaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas",
+            "{{fichaId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09b. GET /api/fichas/abc (ObjectId mal formado -> 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 por CastError / ID mal formado', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas",
+            "abc"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10a. PATCH /api/fichas/{{fichaId}} ({hp: 70} -> 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK al actualizar hp válido', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('HP actualizado a 70', function () {",
+              "    pm.expect(json.hp).to.equal(70);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hp\": 70\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas/{{fichaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas",
+            "{{fichaId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10b. PATCH /api/fichas/{{fichaId}} ({hp: 75} -> 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 porque HP debe ser múltiplo de 10', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hp\": 75\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas/{{fichaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas",
+            "{{fichaId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. GET /api/cartas/{{cartaId}}/fichas (Unión PostgreSQL + MongoDB)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Devuelve carta, resumen (arreglo) y fichas (arreglo)', function () {",
+              "    pm.expect(json).to.have.property('carta').that.is.an('object');",
+              "    pm.expect(json).to.have.property('resumen').that.is.an('array');",
+              "    pm.expect(json).to.have.property('fichas').that.is.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cartas/{{cartaId}}/fichas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cartas",
+            "{{cartaId}}",
+            "fichas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12a. DELETE /api/cartas/{{cartaId}} (Borrado coherente -> 204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 204 No Content al borrar carta', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cartas/{{cartaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cartas",
+            "{{cartaId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12b. GET /api/fichas?cartaId={{cartaId}} (Verificar limpieza -> total 0)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Las fichas asociadas se borraron en cascada (total === 0)', function () {",
+              "    pm.expect(json.total).to.equal(0);",
+              "    pm.expect(json.data).to.be.an('array').that.is.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/fichas?cartaId={{cartaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fichas"
+          ],
+          "query": [
+            {
+              "key": "cartaId",
+              "value": "{{cartaId}}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
