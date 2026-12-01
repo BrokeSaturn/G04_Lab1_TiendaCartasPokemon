@@ -13,6 +13,7 @@ const errorHandler = require("./middlewares/errorHandler");
 const app = express();
 
 // 1. Middlewares que actúan ANTES del controlador
+app.use(require("cors")({ origin: ["http://localhost:4200", "http://localhost:5173"] }));
 app.use(express.json()); // reemplaza a body-parser: llena req.body con el JSON recibido
 app.use(logger);
 

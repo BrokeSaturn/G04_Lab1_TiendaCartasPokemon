@@ -15,6 +15,7 @@ const fichaSchema = new mongoose.Schema(
       required: [true, "El cartaId (id de la carta en PostgreSQL) es obligatorio"],
       min: [1, "El cartaId debe ser mayor o igual a 1"],
     },
+    creadoPorId: { type: Number, required: [true, "El creadoPorId es obligatorio"] },
     nombre: {
       type: String,
       required: [true, "El nombre es obligatorio"],
@@ -51,6 +52,10 @@ const fichaSchema = new mongoose.Schema(
   },
   { timestamps: true, toJSON: { virtuals: true } }
 );
+
+fichaSchema.index({ cartaId: 1, createdAt: -1 }); // fichas de una carta, más recientes primero
+fichaSchema.index({ supertipo: 1, hp: -1 }); // filtro por supertipo y rango de HP
+
 // Virtual: no se guarda en MongoDB, se calcula al responder
 fichaSchema.virtual("resumen").get(function () {
   return `${this.nombre} ${this.numero} - ${this.ataques.length} ataque(s)`;

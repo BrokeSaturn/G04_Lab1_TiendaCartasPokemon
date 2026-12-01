@@ -1,6 +1,7 @@
 const { serializeJsonQuery } = require("@prisma/client/runtime/client");
 const prisma = require("../db/prisma");
 const HttpError = require("../utils/httpError");
+const fichaRepository = require("../repositories/ficha.repository");
 
 // SERVICIO: reglas de negocio y acceso a datos a través del modelo.
 // Lanza HttpError (400, 404) cuando una regla no se cumple. En el Lab 2 este archivo
@@ -56,10 +57,11 @@ const update = async (id, data) => {
   return prisma.carta.update({ where: { id }, data: pick(data) });
 };
 
-// TODO Paso 2: elimina por id; si no existía lanza 404
 const remove = async (id) => {
   const { count } = await prisma.carta.deleteMany({ where: { id } });
   if (count === 0) throw new HttpError(404, "Carta no encontrada");
+  // Primero PostgreSQL (si hay pedidos, falla con 409 y no se toca Mongo); luego sus fichas
+  await fichaRepository.borrarPorCarta(id);
 };
 
 // TRANSACCIÓN: crea todas las cartas o ninguna. Dentro se usa tx, no prisma.
@@ -99,4 +101,8 @@ const search = async ({ q, category, min, max, sort, page, limit }) => {
   ]);
   return { page: pageNum, limit: take, total, pages: Math.ceil(total / take), data };
 };
-module.exports = { list, getById, create, update, remove, createMany, search };
+
+// Hito 6: varias cartas con UNA sola consulta (in)
+const getManyByIds = (ids) => prisma.carta.findMany({ where: { id: { in: ids } } });
+
+module.exports = { getManyByIds, list, getById, create, update, remove, createMany, search };
