@@ -401,3 +401,26 @@ El proyecto mantiene una separación estricta de responsabilidades para el nuevo
 * **Herramienta utilizada:** Claude .
 * **Alcance y propósito:** Asistencia en la creacion de nuevos archivos, verificación de sintaxis para reglas de validación en `$jsonSchema` y Mongoose 9, y estructuración de aserciones de prueba en Postman.
 * **Validación realizada por el grupo:** Todos los integrantes verificaron y ejecutaron de forma manual el levantamiento de contenedores en Docker, la conexión simultánea de PostgreSQL y MongoDB al iniciar la API, el correcto funcionamiento de los endpoints y middlewares mediante Postman, y la persistencia real de los datos en MongoDB Compass.
+
+### Arquitectura en capas (Hito 5)
+
+El módulo de fichas sigue una arquitectura desacoplada con patrón repositorio:
+`ruta -> controlador -> servicio -> repositorio -> modelo` (donde `src/repositories/ficha.repository.js` es el único archivo que importa y consulta el modelo de Mongoose).
+
+### Endpoints de Fichas (Hitos 4 y 6)
+
+| Método | Ruta | Acceso | Descripción / Parámetros |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/fichas` | Público | Lista paginada enriquecida con datos de la carta (PostgreSQL). Parámetros: `supertipo`, `cartaId`, `tipo`, `expansion`, `nombre` (regex insensible a mayúsculas), `hpMin`, `hpMax`, `sort` (`nombre`, `hp`, `createdAt`; prefijo `-` para descendente), `page`, `limit` (máx. 50). |
+| `GET` | `/api/fichas/:id` | Público | Obtiene el detalle de una ficha por su ID de MongoDB. |
+| `POST` | `/api/fichas` | `ADMIN` | Crea una ficha asociada a una carta de PostgreSQL (`creadoPorId` se toma del token). |
+| `PATCH` | `/api/fichas/:id` | `ADMIN` | Actualiza campos permitidos (`nombre`, `numero`, `supertipo`, `hp`, `tipos`, `ataques`, `expansion`) ejecutando validaciones del esquema. |
+| `DELETE` | `/api/fichas/:id` | `ADMIN` | Elimina una ficha por su ID. |
+| `GET` | `/api/cartas/:id/fichas` | Público | Devuelve la carta (PostgreSQL), resumen estadístico por supertipo (`$avg`, `$sum`) y sus fichas (MongoDB). |
+
+### Pruebas automatizadas con Postman
+
+Con la API y los contenedores de Docker encendidos (`npm run dev`), ejecuta la colección de la Parte 2 con:
+
+```bash
+postman collection run postman/G04_LabU2_Parte2.postman_collection.json --env-var baseUrl=http://localhost:3000
