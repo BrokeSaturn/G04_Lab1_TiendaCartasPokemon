@@ -1,32 +1,12 @@
 {
   "info": {
-    "_postman_id": "g04-lab-u2-parte2-collection",
+    "_postman_id": "0d00b075-1c17-478b-b8f9-05a8fd7e4bfc",
     "name": "G04_LabU2_Parte2",
     "description": "Colección de pruebas automatizadas para Hitos 4, 5 y 6 (Fichas en MongoDB + Cartas en PostgreSQL). Idempotente: crea sus propios datos y los elimina al final.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58684254",
+    "_collection_link": "https://go.postman.co/collection/58684254-0d00b075-1c17-478b-b8f9-05a8fd7e4bfc?source=collection_link"
   },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3000",
-      "type": "string"
-    },
-    {
-      "key": "token",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "cartaId",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "fichaId",
-      "value": "",
-      "type": "string"
-    }
-  ],
   "item": [
     {
       "name": "01. POST /api/auth/login (Admin)",
@@ -71,7 +51,8 @@
             "login"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "02. POST /api/cartas (Crear carta de prueba)",
@@ -120,7 +101,8 @@
             "cartas"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "03. POST /api/fichas (Válida + ignora creadoPorId del body)",
@@ -172,7 +154,8 @@
             "fichas"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "04. POST /api/fichas (cartaId 999999 -> 404)",
@@ -215,7 +198,8 @@
             "fichas"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "05. POST /api/fichas (Cuerpo inválido -> 400 + errors[])",
@@ -262,7 +246,8 @@
             "fichas"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "06. POST /api/fichas (Sin token -> 401)",
@@ -301,7 +286,8 @@
             "fichas"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "07. GET /api/fichas (Filtros, orden, paginación y enriquecimiento)",
@@ -366,7 +352,8 @@
             }
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "08. GET /api/fichas?limit=51 (Límite inválido -> 400)",
@@ -402,7 +389,8 @@
             }
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "09a. GET /api/fichas/{{fichaId}} (Detalle válido -> 200)",
@@ -437,7 +425,8 @@
             "{{fichaId}}"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "09b. GET /api/fichas/abc (ObjectId mal formado -> 400)",
@@ -468,7 +457,8 @@
             "abc"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "10a. PATCH /api/fichas/{{fichaId}} ({hp: 70} -> 200)",
@@ -516,7 +506,8 @@
             "{{fichaId}}"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "10b. PATCH /api/fichas/{{fichaId}} ({hp: 75} -> 400)",
@@ -560,7 +551,8 @@
             "{{fichaId}}"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "11. GET /api/cartas/{{cartaId}}/fichas (Unión PostgreSQL + MongoDB)",
@@ -598,7 +590,8 @@
             "fichas"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "12a. DELETE /api/cartas/{{cartaId}} (Borrado coherente -> 204)",
@@ -634,7 +627,8 @@
             "{{cartaId}}"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "12b. GET /api/fichas?cartaId={{cartaId}} (Verificar limpieza -> total 0)",
@@ -675,7 +669,26 @@
             }
           ]
         }
-      }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cartaId",
+      "value": ""
+    },
+    {
+      "key": "fichaId",
+      "value": ""
     }
   ]
 }

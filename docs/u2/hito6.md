@@ -1,38 +1,41 @@
 # Hito 6 · API con PostgreSQL y MongoDB juntos
 
-**Grupo:** ______
+**Grupo:** 04
 
-## 1. Qué va a cada base
+**Recurso documental:** fichas técnicas de cartas Pokémon
 
-| Dato | Base | Por qué |
+## 1. Qué se guarda en cada base
+
+| Datos | Base | Motivo |
 |---|---|---|
-| Usuarios, cartas, pedidos e intercambios | PostgreSQL | Requieren relaciones fuertes (claves foráneas), integridad referencial y transacciones ACID (como en pedidos e intercambios). |
-| Fichas técnicas de cartas (`fichas`) | MongoDB | Tienen estructura variable según el `supertipo` (`pokemon`, `entrenador`, `energia`) y arreglos embebidos de ataques. |
+| Usuarios, clientes, cartas, pedidos, detalles de pedidos, reseñas, categorías e historial de pedidos | PostgreSQL | Son datos relacionados que requieren claves foráneas, restricciones de integridad y transacciones dentro de PostgreSQL. |
+| Fichas técnicas de cartas (`fichas`) | MongoDB | El contenido varía según el supertipo y contiene arreglos embebidos, como los ataques. |
 
-Referencia entre bases: el documento de MongoDB guarda `____Id` (id de PostgreSQL). El usuario sale de `req.user.id`.
+La unión lógica entre las bases se hace con `cartaId`: cada ficha guarda el ID numérico de la carta en PostgreSQL. En `POST /api/fichas`, `creadoPorId` se toma de `req.user.id`, obtenido del token; no se acepta el valor enviado en el body.
 
-## 2. Endpoints que usan las dos bases
+## 2. Endpoints que combinan las dos bases
 
-| Endpoint | Lee de PostgreSQL | Lee/escribe en MongoDB | Consultas en total (con 50 documentos) |
+| Endpoint | PostgreSQL | MongoDB | Operaciones de base de datos |
 |---|---|---|---|
-| `POST /api/fichas` | ¿Existe la `carta`? (`404` si no existe) | Valida esquema y crea la ficha | 2 consultas (1 lectura en PostgreSQL + 1 inserción en MongoDB) |
-| `GET /api/cartas/:id/fichas` | Obtiene la `carta` (`404` si no existe) | `aggregate` (resumen por supertipo) + lista de fichas | 3 consultas (1 lectura en PostgreSQL + `aggregate` y `find` en MongoDB) |
-| `GET /api/fichas` | Cartas en lote con `in` (`getManyByIds`) | `countDocuments` + lista paginada de fichas | 3 consultas (2 en MongoDB + **1 sola** consulta `in` en PostgreSQL, evitando N+1) |
+| `POST /api/fichas` | Comprueba que exista la carta (`404` si no existe). | Inserta la ficha después de validar el esquema. | 1 lectura en PostgreSQL y 1 inserción en MongoDB. |
+| `GET /api/fichas` | Busca en lote las cartas de los `cartaId` encontrados (`getManyByIds`). | Cuenta resultados y obtiene la página solicitada. | 2 operaciones en MongoDB y 1 consulta en PostgreSQL; evita consultar PostgreSQL una vez por ficha. |
+| `GET /api/cartas/:id/fichas` | Obtiene la carta (`404` si no existe). | Calcula el resumen por supertipo y obtiene sus fichas. | 1 consulta en PostgreSQL y 2 operaciones en MongoDB (`aggregate` y `find`). |
+
 ## 3. Borrado entre bases
 
-Al borrar un `____` de PostgreSQL, sus documentos de MongoDB: se borran después / se rechaza con 409.
+Al borrar una carta de PostgreSQL, el servicio elimina después de MongoDB las fichas cuyo `cartaId` coincide con el ID de esa carta.
 
-Orden de las operaciones:
-1. Se ejecuta `prisma.carta.deleteMany({ where: { id } })` en PostgreSQL (si `count === 0` lanza `404`; si tiene pedidos asociados, la restricción relacional lanza `409` antes de tocar MongoDB).
-2. Si el borrado en PostgreSQL tuvo éxito, se ejecuta `fichaRepository.borrarPorCarta(id)` (`Ficha.deleteMany({ cartaId })`) en MongoDB para eliminar todas las fichas asociadas a esa carta.
+1. `prisma.carta.deleteMany({ where: { id } })` intenta borrar la carta. Si no existe, la API responde `404`. Si tiene pedidos asociados, la restricción de PostgreSQL impide el borrado y la API responde `409`; MongoDB todavía no se modifica.
+2. Si el borrado en PostgreSQL tiene éxito, `fichaRepository.borrarPorCarta(id)` ejecuta `Ficha.deleteMany({ cartaId: id })` en MongoDB.
 
-## 4. Sin transacción
+## 4. Falta de transacción distribuida
 
-¿Qué pasa si la segunda escritura falla? 
-Como no existe una transacción distribuida entre PostgreSQL y MongoDB, si la carta se borra en PostgreSQL (paso 1) y luego falla la conexión o escritura en MongoDB al ejecutar `deleteMany` (paso 2), la carta desaparecería de PostgreSQL pero quedarían **fichas huérfanas** en MongoDB apuntando a un `cartaId` inexistente[cite: 8]. Por eso se ordenan las operaciones validando primero antes de escribir y ejecutando primero la operación que puede fallar por reglas de negocio (`409` en PostgreSQL)[cite: 8].
+PostgreSQL y MongoDB no comparten una transacción en este flujo. Si PostgreSQL elimina la carta y luego falla la operación de MongoDB, pueden quedar fichas huérfanas con un `cartaId` que ya no existe en PostgreSQL.
 
-**¿Cómo lo detectaría y lo corregiría?**
+**Detección:** registrar el `cartaId` y el error cuando falle la limpieza de MongoDB, y ejecutar periódicamente una reconciliación que compare los `cartaId` de las fichas con los IDs existentes en PostgreSQL.
 
-* **Detección:** Registrando el error en logs estructurados con el `cartaId` afectado cuando falla la segunda operación, o mediante una consulta periódica que compare los `cartaId` distintos en MongoDB contra los `id` existentes en la tabla `cartas` de PostgreSQL.
+**Corrección:** reintentar de forma idempotente la eliminación de las fichas pendientes. Una tarea de reconciliación puede detectar y borrar los documentos huérfanos. Un mecanismo tipo *outbox* permitiría registrar el trabajo pendiente en PostgreSQL para procesarlo después.
 
-* **Corrección:** Implementando una cola de reintentos (o patrón *Outbox*) para reejecutar `deleteMany({ cartaId })` hasta que confirme éxito, complementado con una tarea programada de limpieza que elimine fichas huérfanas.
+## 5. Conclusión
+
+La solución mantiene en PostgreSQL los datos transaccionales y sus relaciones, mientras MongoDB almacena las fichas técnicas con estructura flexible y ataques embebidos. `cartaId` permite relacionar ambas bases sin duplicar en MongoDB el precio ni el stock de la carta.
