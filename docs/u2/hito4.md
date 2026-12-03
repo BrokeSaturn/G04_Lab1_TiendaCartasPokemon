@@ -23,22 +23,55 @@
 
 Campos que se pueden cambiar con `PATCH` (lista blanca): `nombre`, `numero`, `supertipo`, `hp`, `tipos`, `ataques`, `expansion` (no se permite modificar `cartaId` ni `creadoPorId`).
 
-## 3. Índice
+## 3. Índices compuestos
 
-Consulta más frecuente del workload (hito 2): obtener las fichas de una carta ordenadas de la más reciente a la más antigua (`cartaId` por igualdad y `createdAt` por orden), seguida del filtrado por `supertipo` y rango de `hp`.
+El workload consulta las fichas de una carta desde las más recientes (`cartaId` por igualdad y `createdAt` descendente) y filtra fichas por supertipo y rango de HP. El modelo define estos índices:
 
-```js
+```javascript
 // src/models/ficha.model.js
-fichaSchema.index({ cartaId: 1, createdAt: -1 }); // fichas de una carta, más recientes primero
-fichaSchema.index({ supertipo: 1, hp: 1 });        // filtro por supertipo y rango de HP
-
-## 4. explain
-
-Pegue la consulta y el `winningPlan` (o una captura de Compass → Explain Plan):
-
-```
-db.<coleccion>.find({ ... }).sort({ ... }).explain("executionStats")
+fichaSchema.index({ cartaId: 1, createdAt: -1 });
+fichaSchema.index({ supertipo: 1, hp: -1 });
 ```
 
-- Etapa ganadora: `IXSCAN` / `COLLSCAN`
-- `totalDocsExamined`: ____  ·  `nReturned`: ____
+El orden de los campos coincide con las consultas: primero el filtro de igualdad y luego el campo usado para ordenar o acotar el rango.
+
+## 4. Explain de las consultas
+
+Se ejecutó `explain("executionStats")` en `tiendapokemon.fichas`. En ambos casos, el plan ganador tiene `FETCH` como etapa superior y `IXSCAN` como etapa de entrada; por tanto, MongoDB usó el índice indicado y no hizo un `COLLSCAN`.
+
+### Consulta 1: fichas de una carta, más recientes primero
+
+```javascript
+db.fichas.find({ cartaId: 1 })
+  .sort({ createdAt: -1 })
+  .explain("executionStats")
+```
+
+- **Índice usado:** `cartaId_1_createdAt_-1` (`{ cartaId: 1, createdAt: -1 }`)
+- **Plan ganador:** `FETCH` → `IXSCAN`
+- **`nReturned`:** 69
+- **`totalKeysExamined`:** 69
+- **`totalDocsExamined`:** 69
+- **Tiempo reportado:** 0 ms
+
+### Consulta 2: Pokémon entre 50 y 100 HP, ordenados por HP
+
+```javascript
+db.fichas.find({
+  supertipo: "pokemon",
+  hp: { $gte: 50, $lte: 100 }
+})
+  .sort({ hp: -1 })
+  .explain("executionStats")
+```
+
+- **Índice usado:** `supertipo_1_hp_-1` (`{ supertipo: 1, hp: -1 }`)
+- **Plan ganador:** `FETCH` → `IXSCAN`
+- **`nReturned`:** 10
+- **`totalKeysExamined`:** 10
+- **`totalDocsExamined`:** 10
+- **Tiempo reportado:** 2 ms
+
+### Interpretación
+
+Las dos consultas usan `IXSCAN`, lo que confirma que aprovechan sus índices compuestos. En cada ejecución se examinaron tantas claves y documentos como resultados devueltos: 69 en la primera consulta y 10 en la segunda. Los conteos y tiempos corresponden a los datos presentes al ejecutar el explain.
