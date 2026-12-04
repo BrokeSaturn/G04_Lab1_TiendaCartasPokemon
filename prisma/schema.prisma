@@ -33,6 +33,9 @@ model User {
   cliente       Cliente? // 1:1 → el lado sin FK
   resenas       Resena[] // Taller A: 1:N
   cambiosEstado HistorialPedido[] // Taller C: 1:N (quién cambió el estado)
+  coleccion     ColeccionCarta[]
+  intercambiosEnviados  Intercambio[] @relation("IntercambiosEnviados")
+  intercambiosRecibidos Intercambio[] @relation("IntercambiosRecibidos")
 
   @@map("users")
 }
@@ -66,6 +69,9 @@ model Carta {
   items      PedidoCarta[] // N:M con Pedido a través de PedidoCarta
   resenas    Resena[] // Taller A: 1:N
   categorias Categoria[] // Taller B: N:M implícita
+  coleccionistas ColeccionCarta[]
+  ofrecidaEn     Intercambio[]    @relation("CartaOfrecida")
+  solicitadaEn   Intercambio[]    @relation("CartaSolicitada")
 
   @@index([expansion, rarity])
   @@map("cartas")
@@ -138,4 +144,45 @@ model HistorialPedido {
 
   @@index([pedidoId])
   @@map("historial_pedidos")
+}
+
+// Colección de cartas por usuario: una fila por usuario y carta, con cantidad acumulada.
+model ColeccionCarta {
+  userId   Int   @map("user_id")
+  cartaId  Int   @map("carta_id")
+  cantidad Int   @default(1)
+  user     User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carta    Carta @relation(fields: [cartaId], references: [id], onDelete: Cascade)
+
+  @@id([userId, cartaId])
+  @@index([cartaId, cantidad])
+  @@map("coleccion_cartas")
+}
+
+enum EstadoIntercambio {
+  PENDIENTE
+  ACEPTADO
+  RECHAZADO
+  CANCELADO
+}
+
+// Un intercambio propone una carta por otra entre dos usuarios.
+model Intercambio {
+  id                Int               @id @default(autoincrement())
+  estado            EstadoIntercambio @default(PENDIENTE)
+  mensaje           String?           @db.VarChar(200)
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  proponenteId      Int               @map("proponente_id")
+  receptorId        Int               @map("receptor_id")
+  cartaOfrecidaId   Int               @map("carta_ofrecida_id")
+  cartaSolicitadaId Int               @map("carta_solicitada_id")
+  proponente        User              @relation("IntercambiosEnviados", fields: [proponenteId], references: [id], onDelete: Cascade)
+  receptor          User              @relation("IntercambiosRecibidos", fields: [receptorId], references: [id], onDelete: Cascade)
+  cartaOfrecida     Carta             @relation("CartaOfrecida", fields: [cartaOfrecidaId], references: [id], onDelete: Restrict)
+  cartaSolicitada   Carta             @relation("CartaSolicitada", fields: [cartaSolicitadaId], references: [id], onDelete: Restrict)
+
+  @@index([receptorId, estado])
+  @@index([proponenteId, estado])
+  @@map("intercambios")
 }
