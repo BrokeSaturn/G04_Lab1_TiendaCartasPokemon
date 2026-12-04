@@ -7,6 +7,7 @@ const resenaRoutes = require("./resenas.routes");
 const categoriaRoutes = require("./categoria.routes"); // Taller B
 const fichaRoutes = require("./ficha.routes"); 
 const coleccionRoutes = require("./coleccion.routes");
+const intercambioRoutes = require("./intercambio.routes");
 
 // Archivo principal de rutas: cada recurso se monta en su propio prefijo
 const router = Router();
@@ -18,6 +19,7 @@ router.use("/products", CartaRoutes);
 router.use("/admin", adminRoutes);
 router.use("/fichas", fichaRoutes);
 router.use("/coleccion", coleccionRoutes);
+router.use("/intercambios", intercambioRoutes);
 router.use(resenaRoutes);
 router.use("/categorias", categoriaRoutes); // Taller B
 
