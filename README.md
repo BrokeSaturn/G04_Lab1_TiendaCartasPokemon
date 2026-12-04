@@ -337,6 +337,15 @@ Para esta implementación se eligió la colección documental **`fichas`**, dise
 
 ---
 
+## Intercambios de cartas (extra)
+
+Cada usuario declara su colección (`POST/GET /api/coleccion`) y puede proponer un intercambio
+de una carta por otra (`POST /api/intercambios`). El receptor acepta o rechaza y el proponente
+puede cancelar (`PATCH /api/intercambios/:id/aceptar | rechazar | cancelar`). Aceptar usa una
+transacción de Prisma: si alguien ya no tiene la carta, todo se revierte. Pruebas en
+`postman/G04_Intercambios.postman_collection.json` (se ejecuta con dos usuarios; para repetirla
+hay que vaciar `intercambios` y `coleccion_cartas`).
+
 ## 1. Ejecución en entorno local
 
 1. **Configurar variables de entorno:**
