@@ -449,7 +449,16 @@ Contrato de cada tarjeta, decisión de modelado y pruebas. Cada integrante compl
 
 ### Tarjeta B · Estadísticas · Esteban Recalde
 
-(pendiente)
+| Método | Ruta | Rol | Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/cartas/:id/fichas/resumen?desde&hasta` | Público | — |
+| `GET` | `/api/fichas/stats/mensual?year&cartaId` | Público | — |
+
+Respuestas:
+- `resumen`: `200 { carta, total, promedioHp, ultimaFichaAt, distribucion, porExpansion, topTipos }` · `400` fecha inválida, `desde > hasta` o `id` no entero · `404` carta
+- `mensual`: `200 { year, meses: [{ mes, total, promedioHp }] }` con los 12 meses · `400` `year` fuera de 2000–2100 o `cartaId` inválido
+
+Modelo: no hay colección nueva; se agrega sobre `fichas` con un pipeline. El `$match` va primero para usar el índice `{ cartaId, createdAt }`. `distribucion` trae los 3 supertipos aunque tengan 0.
 
 ---
 
