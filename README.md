@@ -433,3 +433,27 @@ Con la API y los contenedores de Docker encendidos (`npm run dev`), ejecuta la c
 
 ```bash
 postman collection run postman/G04_LabU2_Parte2.postman_collection.json --env-var baseUrl=http://localhost:3000
+```
+
+## Taller U2
+
+Contrato de cada tarjeta, decisión de modelado y pruebas. Cada integrante completa SOLO su sección.
+
+---
+
+### Tarjeta A · Respuestas y útil · Jardel Maza
+
+(pendiente)
+
+---
+
+### Tarjeta B · Estadísticas · Esteban Recalde
+
+(pendiente)
+
+---
+
+### Tarjeta C · Ranking y mis fichas · Nicolás Zurita
+
+(pendiente)
+

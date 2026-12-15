@@ -8,6 +8,21 @@ const ataqueSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+
+// Respuesta (tarjeta A): va EMBEBIDA en la ficha con su propio _id
+const respuestaSchema = new mongoose.Schema({
+  userId: { type: Number, required: true }, // sale del token
+  autor: { type: String, required: true }, // nombre copiado de PostgreSQL
+  texto: {
+    type: String,
+    required: [true, "El texto es obligatorio"],
+    trim: true,
+    minlength: [3, "El texto debe tener al menos 3 caracteres"],
+    maxlength: [300, "El texto no puede pasar de 300 caracteres"],
+  },
+  createdAt: { type: Date, default: Date.now },
+});
+
 const fichaSchema = new mongoose.Schema(
   {
     cartaId: {
@@ -49,6 +64,8 @@ const fichaSchema = new mongoose.Schema(
     ataques: [ataqueSchema],
     expansion: String, // código de la expansión, ej. "BS" (se une con $lookup en el playground)
     slug: String, // lo llena el pre("validate")
+    respuestas: { type: [respuestaSchema], default: [] }, // tarjeta A
+    utilPor: { type: [Number], default: [] }, // tarjeta A: ids de usuario que la marcaron útil
   },
   { timestamps: true, toJSON: { virtuals: true } }
 );
@@ -59,6 +76,11 @@ fichaSchema.index({ supertipo: 1, hp: -1 }); // filtro por supertipo y rango de 
 // Virtual: no se guarda en MongoDB, se calcula al responder
 fichaSchema.virtual("resumen").get(function () {
   return `${this.nombre} ${this.numero} - ${this.ataques.length} ataque(s)`;
+});
+
+// Virtual (tarjeta A): cuántos usuarios la marcaron como útil
+fichaSchema.virtual("totalUtiles").get(function () {
+  return this.utilPor.length;
 });
 // Middleware de Mongoose: trabaja con el documento (this). Mongoose 9: sin next
 fichaSchema.pre("validate", function () {
