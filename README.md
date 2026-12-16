@@ -443,7 +443,16 @@ Contrato de cada tarjeta, decisión de modelado y pruebas. Cada integrante compl
 
 ### Tarjeta A · Respuestas y útil · Jardel Maza
 
-(pendiente)
+Las respuestas se guardan dentro de la ficha en MongoDB. Cada una incluye el ID y nombre del autor, tomados del token y de PostgreSQL. Los votos se guardan como IDs de usuario en `utilPor`; `$addToSet` evita contar dos veces a la misma persona.
+
+| Método | Ruta | Acceso | Body | Respuesta |
+|---|---|---|---|---|
+| POST | `/api/fichas/:id/respuestas` | Autenticado | `{ "texto": "..." }` | 201 con la respuesta; 400 texto o ID inválido; 401 sin token o usuario inexistente; 404 ficha no encontrada |
+| DELETE | `/api/fichas/:id/respuestas/:respuestaId` | Autor o ADMIN | — | 204; 400 ID inválido; 401 sin token; 403 no es el autor ni ADMIN; 404 ficha o respuesta inexistente |
+| PUT | `/api/fichas/:id/util` | Autenticado | — | 200 `{ fichaId, totalUtiles, marcadaPorMi }`; 400 ID inválido; 401 sin token; 403 si intenta votar su propia ficha; 404 ficha inexistente |
+| DELETE | `/api/fichas/:id/util` | Autenticado | — | 200 `{ fichaId, totalUtiles, marcadaPorMi }`; 400 ID inválido; 401 sin token; 404 ficha inexistente; quitar un voto inexistente no cambia el total |
+
+El texto debe tener entre 3 y 300 caracteres. Las respuestas y los votos se modifican con operaciones atómicas de MongoDB (`$push`, `$pull` y `$addToSet`), sin crear colecciones adicionales.
 
 ---
 
