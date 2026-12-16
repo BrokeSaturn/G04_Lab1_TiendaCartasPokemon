@@ -473,5 +473,16 @@ Modelo: no hay colección nueva; se agrega sobre `fichas` con un pipeline. El `$
 
 ### Tarjeta C · Ranking y mis fichas · Nicolás Zurita
 
-(pendiente)
+| Método | Ruta                                       | Rol         | Body |
+|--------|--------------------------------------------|-------------|------|
+| GET    | /api/cartas/ranking?minFichas&limit&rareza | Público     | —    |
+| GET    | /api/usuarios/me/fichas?page&limit         | Autenticado | —    |
 
+Respuestas:
+
+- ranking: 200 { minFichas, rareza, data: [{ posicion, carta, promedioHp, total }] }
+  · 400 minFichas o limit no son enteros positivos, o limit > 50 (por defecto minFichas 1, limit 5)
+- mis fichas: 200 { data, total, page, limit, pages } sin respuestas ni útiles
+  · 400 page o limit · 401 sin token
+
+Modelo: no hay colección nueva. El promedio se calcula en MongoDB y los datos de la carta se leen en PostgreSQL con UNA consulta "in", así son 2 consultas en total sin importar cuántas cartas haya. El límite se aplica después de filtrar. /cartas/ranking va antes de /cartas/:id.
