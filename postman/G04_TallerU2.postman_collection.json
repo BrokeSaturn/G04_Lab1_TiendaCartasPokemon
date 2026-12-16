@@ -1183,11 +1183,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
                   "const r = pm.response.json();",
-                  "pm.test(\"total 0 y promedioHp null\", () => {",
-                  "  pm.expect(r.total).to.eql(0);",
-                  "  pm.expect(r.promedioHp).to.eql(null);",
+                  "pm.test(\"Indica que la fecha es inválida\", () => {",
+                  "  pm.expect(r.error).to.eql(\"desde no es una fecha válida\");",
                   "});"
                 ]
               }
@@ -2190,6 +2189,42 @@
     },
     {
       "key": "cartaIdTaller",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenUser",
+      "value": ""
+    },
+    {
+      "key": "tokenOtro",
+      "value": ""
+    },
+    {
+      "key": "cartaIdTallerA",
+      "value": ""
+    },
+    {
+      "key": "fichaIdTallerA",
+      "value": ""
+    },
+    {
+      "key": "respuestaIdTallerA",
+      "value": ""
+    },
+    {
+      "key": "respuestaAdminTallerA",
+      "value": ""
+    },
+    {
+      "key": "fichaId",
+      "value": ""
+    },
+    {
+      "key": "ficha2Id",
       "value": ""
     }
   ]
