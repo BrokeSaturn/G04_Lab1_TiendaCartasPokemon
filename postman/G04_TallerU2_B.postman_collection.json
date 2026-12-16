@@ -1,0 +1,508 @@
+{
+  "info": {
+    "_postman_id": "657f0e1c-59c6-4291-b7a6-10f123e6402b",
+    "name": "G04_TallerU2_B",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58684324"
+  },
+  "item": [
+    {
+      "name": "Taller B Esteban",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"admin@tiendapokemon.com\",\r\n  \"password\": \"Admin123*\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear carta de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"cartaIdTaller\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Taller-B-{{$timestamp}}\",\r\n  \"expansion\": \"Base Set\",\r\n  \"rarity\": \"Common\",\r\n  \"price\": 5,\r\n  \"stock\": 3\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear ficha 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"cartaId\": {{cartaIdTaller}},\r\n  \"nombre\": \"Charizard\",\r\n  \"numero\": \"4/102\",\r\n  \"supertipo\": \"pokemon\",\r\n  \"hp\": 100,\r\n  \"tipos\": [\"fuego\"],\r\n  \"expansion\": \"BS\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear ficha 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"cartaId\": {{cartaIdTaller}},\r\n  \"nombre\": \"Charmeleon\",\r\n  \"numero\": \"24/102\",\r\n  \"supertipo\": \"pokemon\",\r\n  \"hp\": 60,\r\n  \"tipos\": [\"fuego\"],\r\n  \"expansion\": \"BS\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen de carta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"total 2 y promedio 80\", () => {",
+                  "  pm.expect(r.total).to.eql(2);",
+                  "  pm.expect(r.promedioHp).to.eql(80);",
+                  "});",
+                  "pm.test(\"distribucion trae los 3 supertipos, también con 0\", () => {",
+                  "  pm.expect(r.distribucion).to.have.keys(\"pokemon\", \"entrenador\", \"energia\");",
+                  "  pm.expect(r.distribucion.entrenador).to.eql(0);",
+                  "});",
+                  "pm.test(\"topTipos[0] es fuego con 2\", () => {",
+                  "  pm.expect(r.topTipos[0].tipo).to.eql(\"fuego\");",
+                  "  pm.expect(r.topTipos[0].cantidad).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen sin fichas e n rango futuro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"total 0 y promedioHp null\", () => {",
+                  "  pm.expect(r.total).to.eql(0);",
+                  "  pm.expect(r.promedioHp).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen?desde=2030-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2030-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen  con fecha inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"total 0 y promedioHp null\", () => {",
+                  "  pm.expect(r.total).to.eql(0);",
+                  "  pm.expect(r.promedioHp).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen?desde=hola",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "hola"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen con desde > hasta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"trae error\", () => {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen?desde=2026-12-31&hasta=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen de carta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"trae error\", () => {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/999999/fichas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "999999",
+                "fichas",
+                "resumen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estadística mensual por carta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"12 meses y la suma de total es 2\", () => {",
+                  "  pm.expect(r.meses).to.have.lengthOf(12);",
+                  "  const suma = r.meses.reduce((acc, m) => acc + m.total, 0);",
+                  "  pm.expect(suma).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/stats/mensual?cartaId={{cartaIdTaller}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "stats",
+                "mensual"
+              ],
+              "query": [
+                {
+                  "key": "cartaId",
+                  "value": "{{cartaIdTaller}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estadística mensual con year fuera de rango",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"trae error\", () => {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/stats/mensual?year=1999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "stats",
+                "mensual"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "1999"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cartaIdTaller",
+      "value": ""
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 const { Router } = require("express");
+const StatsController = require("../controllers/stats.controller");
 
 const router = Router();
 
-// Las rutas de esta tarjeta se agregan aquí
+router.get("/cartas/:id/fichas/resumen", StatsController.resumen);
+router.get("/fichas/stats/mensual", StatsController.mensual);
 
 module.exports = router;
