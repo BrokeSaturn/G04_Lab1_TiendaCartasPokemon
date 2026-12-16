@@ -1,0 +1,2196 @@
+{
+  "info": {
+    "_postman_id": "fbf76a56-69a0-4eb5-adc4-457b36abde38",
+    "name": "G04_TallerU2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58684324"
+  },
+  "item": [
+    {
+      "name": "Preparación",
+      "item": [
+        {
+          "name": "1. Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Devuelve token', () => pm.expect(r.token).to.be.a('string').and.not.be.empty);",
+                  "pm.collectionVariables.set('tokenAdmin', r.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@tiendapokemon.com\",\n  \"password\": \"Admin123*\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Login Jardel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Devuelve token', () => pm.expect(r.token).to.be.a('string').and.not.be.empty);",
+                  "pm.collectionVariables.set('tokenUser', r.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jardel@espe.com\",\n  \"password\": \"Cliente123*\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Login Esteban",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Devuelve token', () => pm.expect(r.token).to.be.a('string').and.not.be.empty);",
+                  "pm.collectionVariables.set('tokenOtro', r.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"esteban@espe.com\",\n  \"password\": \"Cliente123*\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "01. Crear carta de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea la carta', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test('Retorna id de carta', () => pm.expect(r.id).to.be.a('number'));",
+                  "pm.collectionVariables.set('cartaIdTallerA', r.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Taller A {{$timestamp}}\",\n  \"expansion\": \"Base Set\",\n  \"rarity\": \"Common\",\n  \"price\": 5,\n  \"stock\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02. Crear ficha de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea la ficha', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test('La ficha corresponde a la carta y al usuario del token', () => { pm.expect(r.cartaId).to.eql(Number(pm.collectionVariables.get('cartaIdTallerA'))); pm.expect(r.creadoPorId).to.be.a('number'); });",
+                  "pm.collectionVariables.set('fichaIdTallerA', r._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cartaId\": \"{{cartaIdTallerA}}\",\n  \"nombre\": \"Taller A {{$timestamp}}\",\n  \"numero\": \"4/102\",\n  \"supertipo\": \"pokemon\",\n  \"hp\": 100,\n  \"tipos\": [\n    \"fuego\"\n  ],\n  \"expansion\": \"BS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Taller - A - Jardel Maza",
+      "item": [
+        {
+          "name": "01. Agregar respuesta (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea la respuesta', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test('Guarda texto y autor del usuario autenticado', () => { pm.expect(r._id).to.be.a('string'); pm.expect(r.texto).to.eql('Muy buena carta'); pm.expect(r.autor).to.eql('Jardel Maza'); pm.expect(r.userId).to.be.a('number'); });",
+                  "pm.collectionVariables.set('respuestaIdTallerA', r._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Muy buena carta\",\n  \"autor\": \"Hacker\",\n  \"userId\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02. Rechazar texto corto (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechaza texto menor a 3 caracteres', () => pm.response.to.have.status(400));",
+                  "pm.test('Explica el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"ab\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03. Rechazar texto de más de 300 caracteres (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechaza texto mayor a 300 caracteres', () => pm.response.to.have.status(400));",
+                  "pm.test('Devuelve el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03. Rechazar ID de ficha mal formado (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechaza el ID mal formado', () => pm.response.to.have.status(400));",
+                  "pm.test('Devuelve el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Respuesta válida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/id-invalido/respuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "id-invalido",
+                "respuestas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04. Requerir token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Requiere autenticación', () => pm.response.to.have.status(401));",
+                  "pm.test('Devuelve el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Respuesta válida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05. Marcar útil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Marca como útil', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('El voto queda registrado', () => { pm.expect(r.marcadaPorMi).to.eql(true); pm.expect(r.totalUtiles).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOtro}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/util",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "util"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06. Repetir útil no duplica (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La operación es idempotente', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('El contador sigue en uno', () => { pm.expect(r.marcadaPorMi).to.eql(true); pm.expect(r.totalUtiles).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOtro}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/util",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "util"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07. No permitir votar la propia ficha (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Impide votar la propia ficha', () => pm.response.to.have.status(403));",
+                  "pm.test('Devuelve el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/util",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "util"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08. Quitar útil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Quita el voto', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('El contador vuelve a cero', () => { pm.expect(r.marcadaPorMi).to.eql(false); pm.expect(r.totalUtiles).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOtro}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/util",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "util"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09. Otro usuario no puede borrar la respuesta (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Solo el autor o ADMIN puede borrar', () => pm.response.to.have.status(403));",
+                  "pm.test('Devuelve el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOtro}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas/{{respuestaIdTallerA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas",
+                "{{respuestaIdTallerA}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. Autor borra su respuesta (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Elimina la respuesta sin contenido', () => pm.response.to.have.status(204));",
+                  "pm.test('La respuesta no trae body', () => pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas/{{respuestaIdTallerA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas",
+                "{{respuestaIdTallerA}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. Crear respuesta para probar permiso ADMIN (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea la respuesta', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('respuestaAdminTallerA', r._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Respuesta para borrar con administrador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13. ADMIN puede borrar una respuesta ajena (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ADMIN puede borrar la respuesta', () => pm.response.to.have.status(204));",
+                  "pm.test('No devuelve body', () => pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas/{{respuestaAdminTallerA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas",
+                "{{respuestaAdminTallerA}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Respuesta borrada devuelve 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La respuesta ya no existe', () => pm.response.to.have.status(404));",
+                  "pm.test('Devuelve el error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUser}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/{{fichaIdTallerA}}/respuestas/{{respuestaIdTallerA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "{{fichaIdTallerA}}",
+                "respuestas",
+                "{{respuestaIdTallerA}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Limpieza",
+      "item": [
+        {
+          "name": "Borrar carta y ficha de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Limpia los datos creados', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTallerA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTallerA}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Taller B Esteban",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"admin@tiendapokemon.com\",\r\n  \"password\": \"Admin123*\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear carta de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"cartaIdTaller\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Taller-B-{{$timestamp}}\",\r\n  \"expansion\": \"Base Set\",\r\n  \"rarity\": \"Common\",\r\n  \"price\": 5,\r\n  \"stock\": 3\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear ficha 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"cartaId\": {{cartaIdTaller}},\r\n  \"nombre\": \"Charizard\",\r\n  \"numero\": \"4/102\",\r\n  \"supertipo\": \"pokemon\",\r\n  \"hp\": 100,\r\n  \"tipos\": [\"fuego\"],\r\n  \"expansion\": \"BS\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear ficha 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"cartaId\": {{cartaIdTaller}},\r\n  \"nombre\": \"Charmeleon\",\r\n  \"numero\": \"24/102\",\r\n  \"supertipo\": \"pokemon\",\r\n  \"hp\": 60,\r\n  \"tipos\": [\"fuego\"],\r\n  \"expansion\": \"BS\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen de carta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"total 2 y promedio 80\", () => {",
+                  "  pm.expect(r.total).to.eql(2);",
+                  "  pm.expect(r.promedioHp).to.eql(80);",
+                  "});",
+                  "pm.test(\"distribucion trae los 3 supertipos, también con 0\", () => {",
+                  "  pm.expect(r.distribucion).to.have.keys(\"pokemon\", \"entrenador\", \"energia\");",
+                  "  pm.expect(r.distribucion.entrenador).to.eql(0);",
+                  "});",
+                  "pm.test(\"topTipos[0] es fuego con 2\", () => {",
+                  "  pm.expect(r.topTipos[0].tipo).to.eql(\"fuego\");",
+                  "  pm.expect(r.topTipos[0].cantidad).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen sin fichas e n rango futuro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"total 0 y promedioHp null\", () => {",
+                  "  pm.expect(r.total).to.eql(0);",
+                  "  pm.expect(r.promedioHp).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen?desde=2030-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2030-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen  con fecha inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"total 0 y promedioHp null\", () => {",
+                  "  pm.expect(r.total).to.eql(0);",
+                  "  pm.expect(r.promedioHp).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen?desde=hola",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "hola"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen con desde > hasta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"trae error\", () => {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}/fichas/resumen?desde=2026-12-31&hasta=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}",
+                "fichas",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen de carta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"trae error\", () => {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/999999/fichas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "999999",
+                "fichas",
+                "resumen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estadística mensual por carta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"12 meses y la suma de total es 2\", () => {",
+                  "  pm.expect(r.meses).to.have.lengthOf(12);",
+                  "  const suma = r.meses.reduce((acc, m) => acc + m.total, 0);",
+                  "  pm.expect(suma).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/stats/mensual?cartaId={{cartaIdTaller}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "stats",
+                "mensual"
+              ],
+              "query": [
+                {
+                  "key": "cartaId",
+                  "value": "{{cartaIdTaller}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estadística mensual con year fuera de rango",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"trae error\", () => {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas/stats/mensual?year=1999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas",
+                "stats",
+                "mensual"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "1999"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Taller · C · Nicolás",
+      "item": [
+        {
+          "name": "Prep 1 · Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"trae token\", () => pm.expect(cuerpo.token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token\", cuerpo.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@tiendapokemon.com\", \"password\": \"Admin123*\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prep 2 · Login Jardel (USER)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"trae token\", () => pm.expect(cuerpo.token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"tokenUser\", cuerpo.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"jardel@espe.com\", \"password\": \"Cliente123*\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prep 3 · Login Esteban (USER)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"trae token\", () => pm.expect(cuerpo.token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"tokenOtro\", cuerpo.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"esteban@espe.com\", \"password\": \"Cliente123*\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prep 4 · Crear carta del taller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"trae id\", () => pm.expect(cuerpo.id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"cartaIdTaller\", cuerpo.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Taller-C-{{$timestamp}}\",\"expansion\":\"Base Set\",\"rarity\":\"Common\",\"price\":5,\"stock\":3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prep 5 · Ficha 1 (Charizard, hp 100)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"trae _id\", () => pm.expect(cuerpo._id).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"fichaId\", cuerpo._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cartaId\":{{cartaIdTaller}},\"nombre\":\"Charizard\",\"numero\":\"4/102\",\"supertipo\":\"pokemon\",\"hp\":100,\"tipos\":[\"fuego\"],\"expansion\":\"BS\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prep 6 · Ficha 2 (Charmeleon, hp 60)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"trae _id\", () => pm.expect(cuerpo._id).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"ficha2Id\", cuerpo._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cartaId\":{{cartaIdTaller}},\"nombre\":\"Charmeleon\",\"numero\":\"24/102\",\"supertipo\":\"pokemon\",\"hp\":60,\"tipos\":[\"fuego\"],\"expansion\":\"BS\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C1 · Ranking OK (minFichas=2, limit=50) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const filas = pm.response.json().data;",
+                  "pm.test(\"posiciones 1..n y promedios de mayor a menor\", () => {",
+                  "  filas.forEach((fila, i) => pm.expect(fila.posicion).to.eql(i + 1));",
+                  "  for (let i = 1; i < filas.length; i++) pm.expect(filas[i - 1].promedioHp).to.be.at.least(filas[i].promedioHp);",
+                  "});",
+                  "pm.test(\"mi carta aparece con promedio 80 y total 2\", () => {",
+                  "  const id = Number(pm.collectionVariables.get(\"cartaIdTaller\"));",
+                  "  const mia = filas.find((f) => f.carta.id === id);",
+                  "  pm.expect(mia).to.exist;",
+                  "  pm.expect(mia.promedioHp).to.eql(80);",
+                  "  pm.expect(mia.total).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/ranking?minFichas=2&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "minFichas",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C2 · Ranking limit=1 → 200 con 1 resultado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"solo 1 resultado\", () => pm.expect(cuerpo.data.length).to.eql(1));",
+                  "pm.test(\"posicion 1\", () => pm.expect(cuerpo.data[0].posicion).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/ranking?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C3 · Ranking rareza=Common → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"rareza en la respuesta\", () => pm.expect(cuerpo.rareza).to.eql(\"Common\"));",
+                  "pm.test(\"todas las cartas son Common\", () => {",
+                  "  cuerpo.data.forEach((fila) => pm.expect(fila.carta.rarity).to.eql(\"Common\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/ranking?rareza=Common&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "rareza",
+                  "value": "Common"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C4 · Ranking limit=0 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"trae mensaje de error\", () => pm.expect(pm.response.text().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/ranking?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C5 · Ranking minFichas=abc → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"trae mensaje de error\", () => pm.expect(pm.response.text().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/ranking?minFichas=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "minFichas",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C6 · Mis fichas sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/me/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "me",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7 · Mis fichas limit=2 con token → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"paginacion: data <= 2 y trae total, page, limit, pages\", () => {",
+                  "  pm.expect(cuerpo.data.length).to.be.at.most(2);",
+                  "  pm.expect(cuerpo).to.have.property(\"total\");",
+                  "  pm.expect(cuerpo).to.have.property(\"page\");",
+                  "  pm.expect(cuerpo).to.have.property(\"limit\", 2);",
+                  "  pm.expect(cuerpo).to.have.property(\"pages\");",
+                  "});",
+                  "pm.test(\"el admin creo al menos 2 fichas\", () => pm.expect(cuerpo.total).to.be.at.least(2));",
+                  "pm.test(\"cada ficha trae su carta y no trae respuestas ni utilPor\", () => {",
+                  "  cuerpo.data.forEach((f) => {",
+                  "    pm.expect(f).to.have.property(\"carta\");",
+                  "    pm.expect(f).to.not.have.property(\"respuestas\");",
+                  "    pm.expect(f).to.not.have.property(\"utilPor\");",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/me/fichas?limit=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "me",
+                "fichas"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C8 · Mis fichas page=0 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/me/fichas?page=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "me",
+                "fichas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C9 · Mis fichas como usuario normal → 200 total 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"un USER no crea fichas: total 0 y data vacia\", () => {",
+                  "  pm.expect(cuerpo.total).to.eql(0);",
+                  "  pm.expect(cuerpo.data.length).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/me/fichas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "me",
+                "fichas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C10 · Borrar la carta del taller (ADMIN) → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Borrada (200 o 204)\", () => pm.expect([200, 204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/{{cartaIdTaller}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "{{cartaIdTaller}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C11 · Ranking despues de borrar: la carta ya no aparece → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Codigo 200\", () => pm.response.to.have.status(200));",
+                  "const filas = pm.response.json().data;",
+                  "pm.test(\"la carta borrada ya no aparece (borrado coherente)\", () => {",
+                  "  const id = Number(pm.collectionVariables.get(\"cartaIdTaller\"));",
+                  "  pm.expect(filas.find((f) => f.carta.id === id)).to.be.undefined;",
+                  "});",
+                  "pm.test(\"las posiciones siguen siendo 1..n\", () => {",
+                  "  filas.forEach((fila, i) => pm.expect(fila.posicion).to.eql(i + 1));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartas/ranking?limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartas",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cartaIdTaller",
+      "value": ""
+    }
+  ]
+}
